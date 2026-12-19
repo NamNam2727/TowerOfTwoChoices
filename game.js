@@ -560,7 +560,7 @@
       parts.push((e.target === 'self' ? '自分' : '相手') + 'の' + STAT_SHORT[e.stat] +
         (pct >= 0 ? '+' : '') + pct + '%（戦闘中）');
     });
-    if (sk.once) parts.push('1回限り（使い切ってシャッフルされるまで戻らない）');
+    if (sk.once) parts.push('1回限り（使ったらその戦闘中は消滅し、次の戦闘で使用済みに入る）');
     return parts.join('／');
   }
   function cardNameHTML(card) {
@@ -1055,7 +1055,7 @@
   function makeFighter(name, icon, hp, maxHp, stats, drawPile, usedPile, isPlayer) {
     return {
       name: name, icon: icon, hp: hp, maxHp: maxHp, stats: stats,
-      draw: drawPile, used: usedPile, isPlayer: isPlayer,
+      draw: drawPile, used: usedPile, gone: [], isPlayer: isPlayer,
       mods: { atk: 0, matk: 0, def: 0, mdef: 0, spd: 0 },
       nextTime: 0
     };
@@ -1131,7 +1131,7 @@
         '<div class="battle-banner">' + esc(banner) + '</div>' +
         deckQueueHTML());
     }
-    function syncPlayerPiles() { S.drawPile = player.draw; S.usedPile = player.used; }
+    function syncPlayerPiles() { S.drawPile = player.draw; S.usedPile = player.used.concat(player.gone); }
     // 行動バーを進めながら待つ
     async function waitTurn(ms, fromT, toT) {
       const total = ms / SETTINGS.speed;
@@ -1173,7 +1173,9 @@
         if (attacker.hp <= 0) { drawBattle(); break; }
       }
 
-      // 山札の左端（先頭）から1枚使う。使用済みへ送り、山札が空ならシャッフルして戻す。
+      // 山札の左端（先頭）から1枚使う。通常カードは使用済みへ送り、山札が空なら
+      // 使用済みをシャッフルして戻す。1回限りカードはその戦闘中は消滅し、
+      // シャッフルにも入らない。次の戦闘では使用済みエリアに入っている。
       let card = null;
       let shuffled = false;
       if (attacker.draw.length === 0 && attacker.used.length > 0) {
@@ -1183,7 +1185,8 @@
       }
       if (attacker.draw.length > 0) {
         card = attacker.draw.shift();
-        attacker.used.push(card);
+        if (skillOf(card).once) attacker.gone.push(card);
+        else attacker.used.push(card);
         if (attacker.draw.length === 0 && attacker.used.length > 0) {
           attacker.draw = shuffle(attacker.used);
           attacker.used = [];
