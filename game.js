@@ -367,12 +367,13 @@
     background:linear-gradient(180deg,#232c5e 0%,#1a2148 52%,#2c2440 72%,#3a2c28 72.5%,#241a18 100%)}
   .arena.boss-arena{background:linear-gradient(180deg,#3d1e4e 0%,#2a1438 52%,#3a2030 72%,#40241e 72.5%,#261614 100%)}
   .arena::before{content:'';position:absolute;left:0;right:0;top:71%;height:2px;background:rgba(255,211,77,.35)}
-  .stage{position:relative;display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding:34px 14px 12px}
+  .stage{position:relative;display:flex;justify-content:space-between;align-items:flex-end;height:100%;padding:26px 14px 10px}
   .actor{width:44%;text-align:center;position:relative}
   .sprite{font-size:96px;line-height:1.1;filter:drop-shadow(0 10px 10px rgba(0,0,0,.55));animation:bob 1.6s ease-in-out infinite}
   .actor.foe .sprite{animation-delay:.7s}
   .sprite.boss-sprite{font-size:118px}
-  .sprite svg{width:112px;height:auto;display:block;margin:0 auto}
+  .sprite{display:flex;align-items:flex-end;justify-content:center;min-height:110px}
+  .sprite svg{width:94px;height:105px;display:block;flex:none}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .sprite.lunge-p{animation:lungeP .45s ease}
   .sprite.lunge-e{animation:lungeE .45s ease}
