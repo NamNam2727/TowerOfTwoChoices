@@ -373,7 +373,7 @@
   .actor.foe .sprite{animation-delay:.7s}
   .sprite.boss-sprite{font-size:118px}
   .sprite{display:flex;align-items:flex-end;justify-content:center;min-height:110px}
-  .sprite svg{width:94px;height:105px;display:block;flex:none}
+  .sprite svg{width:85px;height:109px;display:block;flex:none}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .sprite.lunge-p{animation:lungeP .45s ease}
   .sprite.lunge-e{animation:lungeE .45s ease}
@@ -1023,18 +1023,18 @@
     await waitAct('continue');
   }
 
-  // プレイヤー表示（宇宙飛行士）。画像ではなく軽量なSVG描画で、背景は透明。
+  // プレイヤー表示（グラちゃん／宇宙飛行士）。画像ではなく軽量なSVG描画で、背景は透明。
   const PLAYER_SVG =
-    '<svg viewBox="0 0 200 224" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="あなた">' +
-    // 腕（左は上げ、右は下ろす）
-    '<path d="M62 156 L28 130 Q15 121 12 134 Q10 147 28 155 L58 171 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>' +
-    '<path d="M138 154 L174 180 Q188 189 191 177 Q193 164 175 154 L144 144 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>' +
-    // 胴体・脚
-    '<path d="M58 148 L142 148 L149 205 Q150 217 138 215 L112 201 Q100 194 88 201 L62 215 Q50 217 51 205 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>' +
+    '<svg viewBox="0 0 200 256" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="グラちゃん">' +
+    // 腕（左は横に上げ、右は斜め下へ）
+    '<path d="M60 154 L26 136 Q12 128 10 141 Q9 154 26 161 L56 172 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>' +
+    '<path d="M140 152 L176 184 Q190 195 193 183 Q195 170 178 158 L146 142 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>' +
+    // 胴体から下半身まで一体のスーツ（下端は波型で、ブーツはない）
+    '<path d="M57 148 L143 148 L150 190 Q159 228 142 246 Q122 258 106 236 Q100 226 94 236 Q78 258 58 246 Q41 228 50 190 Z" fill="#ffffff" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>' +
     // 胸のパネル
-    '<rect x="73" y="161" width="54" height="39" rx="11" fill="#f2d5a7" stroke="#111111" stroke-width="4"/>' +
-    '<circle cx="86" cy="176" r="6.5" fill="none" stroke="#111111" stroke-width="4"/>' +
-    '<path d="M94 200 L94 191 Q94 183 102 183 Q110 183 110 191 L110 200 Z" fill="#f7e3bd" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>' +
+    '<path d="M76 162 L124 162 Q134 162 135 174 L136 192 Q136 204 124 204 L76 204 Q64 204 64 192 L65 174 Q66 162 76 162 Z" fill="#f2d5a7" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>' +
+    '<circle cx="80" cy="180" r="6.5" fill="none" stroke="#111111" stroke-width="4"/>' +
+    '<path d="M90 204 L92 194 Q93 188 100 188 Q107 188 108 194 L110 204 Z" fill="#f7e3bd" stroke="#111111" stroke-width="4" stroke-linejoin="round"/>' +
     // ヘルメット横のパッド
     '<rect x="7" y="60" width="27" height="56" rx="11" fill="#f2d5a7" stroke="#111111" stroke-width="4"/>' +
     '<rect x="166" y="60" width="27" height="56" rx="11" fill="#f2d5a7" stroke="#111111" stroke-width="4"/>' +
