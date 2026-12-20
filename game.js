@@ -125,7 +125,17 @@
     { id: 'discount', name: '商人の目利き', icon: '👁️', desc: 'ショップ価格-20%' },
     { id: 'training', name: '努力の天才', icon: '📈', desc: 'トレーニングの全数値+1' },
     { id: 'first',    name: '先制の心得', icon: '⚡', desc: '戦闘開始時、最初の行動が早くなる' },
-    { id: 'luck',     name: '幸運のお守り', icon: '🍀', desc: 'イベントで良い結果が出やすくなる' }
+    { id: 'luck',     name: '幸運のお守り', icon: '🍀', desc: 'イベントで良い結果が出やすくなる' },
+    { id: 'tough',    name: '不屈の心',   icon: '🔥', desc: '受けるダメージ-5%' },
+    { id: 'pierce',   name: '貫通の矢',   icon: '🏹', desc: '与えるダメージ+8%' },
+    { id: 'healboost',name: '癒しの手',   icon: '🤲', desc: '戦闘中の回復効果+20%' },
+    { id: 'avenger',  name: '復讐心',     icon: '😤', desc: '体力が半分以下のとき与えるダメージ+15%' },
+    { id: 'giant',    name: '巨人の血',   icon: '🩸', desc: '最大体力+40' },
+    { id: 'gambler',  name: '賭博師',     icon: '🎲', desc: '会心率+5%、会心ダメージ+0.2倍' },
+    { id: 'sturdy',   name: '頑健な体',   icon: '🧱', desc: '継続ダメージが半分になる' },
+    { id: 'battlemage',name:'魔戦士の心得',icon: '⚔️', desc: '攻撃力と魔法攻撃力+5%' },
+    { id: 'bulwark',  name: '城壁の守り', icon: '🏰', desc: '防御力と魔法防御力+8%' },
+    { id: 'haggle',   name: '値切り上手', icon: '🪙', desc: 'スキル削除の価格-30%' }
   ];
   const PASSIVE_BY_ID = {};
   PASSIVES.forEach(function (p) { PASSIVE_BY_ID[p.id] = p; });
@@ -563,7 +573,7 @@
         return '<button data-act="setting-speed" data-val="' + v + '" class="' + (SETTINGS.speed === v ? 'on' : '') + '">×' + v + '</button>';
       }).join('') + '</div>' +
       '<p class="note">設定を開いている間、ゲームは止まります。</p>' +
-      (S && S.inBattle
+      (S && S.stats.hp > 0
         ? (retireConfirm
           ? '<div class="set-label">🏳️ 本当にリタイアしますか？<br>敗北として到達階層がランキングに送信されます。</div>' +
             '<div class="seg"><button data-act="retire-yes">リタイアする</button>' +
@@ -586,9 +596,11 @@
     for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
+  let retireReject = null;
   function sleep(ms) {
     const total = ms / SETTINGS.speed;
-    return new Promise(function (resolve) {
+    return new Promise(function (resolve, reject) {
+      retireReject = reject;
       let elapsed = 0;
       const iv = setInterval(function () {
         if (settingsOpen) return;
@@ -641,14 +653,14 @@
   }
 
   function passiveCount(id) { return S.passives.filter(function (p) { return p === id; }).length; }
-  function effMaxHp() { return S.stats.hpMax + 25 * passiveCount('vital'); }
+  function effMaxHp() { return S.stats.hpMax + 25 * passiveCount('vital') + 40 * passiveCount('giant'); }
   function effStats() {
     const s = S.stats;
     return {
-      atk: Math.round(s.atk * Math.pow(1.10, passiveCount('power'))),
-      matk: Math.round(s.matk * Math.pow(1.10, passiveCount('mpower'))),
-      def: Math.round(s.def * Math.pow(1.15, passiveCount('iron'))),
-      mdef: Math.round(s.mdef * Math.pow(1.15, passiveCount('ward'))),
+      atk: Math.round(s.atk * Math.pow(1.10, passiveCount('power')) * Math.pow(1.05, passiveCount('battlemage'))),
+      matk: Math.round(s.matk * Math.pow(1.10, passiveCount('mpower')) * Math.pow(1.05, passiveCount('battlemage'))),
+      def: Math.round(s.def * Math.pow(1.15, passiveCount('iron')) * Math.pow(1.08, passiveCount('bulwark'))),
+      mdef: Math.round(s.mdef * Math.pow(1.15, passiveCount('ward')) * Math.pow(1.08, passiveCount('bulwark'))),
       spd: Math.round(s.spd * Math.pow(1.10, passiveCount('swift')))
     };
   }
@@ -772,7 +784,10 @@
   }
 
   function waitAct(act) {
-    return new Promise(function (resolve) { waiter = { act: act, resolve: resolve }; });
+    return new Promise(function (resolve, reject) {
+      waiter = { act: act, resolve: resolve };
+      retireReject = reject;
+    });
   }
   function dispatch(act, val) {
     if (waiter && waiter.act === act) {
@@ -816,6 +831,7 @@
       sfx('defeat'); retireConfirm = false;
       if (S) S.retire = true;
       closeOverlay();
+      if (retireReject) { const r = retireReject; retireReject = null; r('retire'); }
       return;
     }
     if (act === 'choice' || act === 'rest' || act === 'event') sfx('choice');
@@ -982,7 +998,8 @@
   }
 
   async function mainLoop() {
-    while (S.stats.hp > 0) {
+    try {
+    while (S.stats.hp > 0 && !S.retire) {
       const choices = genChoices();
       const isBoss = S.floor % 10 === 0;
       const isMirror = S.floor % 100 === 0;
@@ -997,7 +1014,20 @@
       else if (slot.type === 'event') await doEvent();
       else if (slot.type === 'shop') await doShop();
       else await doBattle(slot.enemy);
-      if (S.stats.hp > 0) S.floor++;
+      if (S.stats.hp > 0 && !S.retire) S.floor++;
+    }
+    } catch (e) {
+      if (e !== 'retire') throw e;
+    }
+    if (S.retire) {
+      S.retire = false;
+      S.inBattle = false;
+      S.stats.hp = 0;
+      sfx('defeat');
+      render(hudHTML() + '<div class="panel grow center"><div style="font-size:76px">🏳️</div><h2>' +
+        'リタイアした…</h2><p class="note">到達階層 ' + S.floor + '階で挑戦を終えた。</p></div>' +
+        '<button class="big-btn" data-act="continue">……</button>');
+      await waitAct('continue');
     }
     await gameOver();
   }
@@ -1294,7 +1324,7 @@
       if (attacker.dots.length && attacker.hp > 0) {
         let dotSum = 0;
         attacker.dots = attacker.dots.filter(function (d) {
-          dotSum += Math.max(1, Math.round(attacker.maxHp * d.pct / 100));
+          dotSum += Math.max(1, Math.round(attacker.maxHp * d.pct / 100 * (attacker.isPlayer ? Math.pow(0.5, passiveCount('sturdy')) : 1)));
           return --d.turns > 0;
         });
         if (dotSum > 0) {
@@ -1318,29 +1348,26 @@
         if (attacker.hp <= 0) { drawBattle(); break; }
       }
 
-      // 山札の左端（先頭）から1枚使う。通常カードは使用済みへ送り、山札が空なら
-      // 使用済みをシャッフルして戻す。1回限りカードはその戦闘中は消滅し、
-      // シャッフルにも入らない。次の戦闘では使用済みエリアに入っている。
+      // 山札の左端（先頭）から1枚使う。通常カードは使用済みへ送る。
+      // 山札が0枚になったら、次の行動を使って使用済みをシャッフルして戻す（リセットで1行動消費）。
+      // 1回限りカードはその戦闘中は消滅し、シャッフルにも入らない。
       let card = null;
       let shuffled = false;
       if (attacker.draw.length === 0 && attacker.used.length > 0) {
         attacker.draw = shuffle(attacker.used);
         attacker.used = [];
         shuffled = true;
-      }
-      if (attacker.draw.length > 0) {
+      } else if (attacker.draw.length > 0) {
         card = attacker.draw.shift();
         if (card.temp || skillOf(card).once) attacker.gone.push(card);
         else attacker.used.push(card);
-        if (attacker.draw.length === 0 && attacker.used.length > 0) {
-          attacker.draw = shuffle(attacker.used);
-          attacker.used = [];
-          shuffled = true;
-        }
       }
       syncPlayerPiles();
 
-      if (!card) {
+      if (shuffled) {
+        banner = attacker.name + 'はデッキをシャッフルした！';
+        sfx('shuffle');
+      } else if (!card) {
         banner = attacker.name + 'は何もしない…';
       } else {
         const sk = skillOf(card);
@@ -1356,8 +1383,14 @@
           for (let h = 0; h < hits && defender.hp > 0; h++) {
             let dmg = atkStat * (sk.mult * m / 100) * (100 / (100 + defStat)) * (0.95 + Math.random() * 0.1);
             let crit = false;
-            if (attacker.isPlayer && Math.random() < 0.10 * passiveCount('crit')) { dmg *= 1.5; crit = true; critHit = true; }
-            if (defender.isPlayer) dmg *= Math.pow(0.9, passiveCount('guardian'));
+            if (attacker.isPlayer && Math.random() < 0.10 * passiveCount('crit') + 0.05 * passiveCount('gambler')) {
+              dmg *= 1.5 + 0.2 * passiveCount('gambler'); crit = true; critHit = true;
+            }
+            if (attacker.isPlayer) {
+              dmg *= Math.pow(1.08, passiveCount('pierce'));
+              if (attacker.hp <= attacker.maxHp / 2) dmg *= Math.pow(1.15, passiveCount('avenger'));
+            }
+            if (defender.isPlayer) dmg *= Math.pow(0.9, passiveCount('guardian')) * Math.pow(0.95, passiveCount('tough'));
             dmg = Math.max(1, Math.round(dmg));
             if (defender.invulnHits > 0) {
               defender.invulnHits--;
@@ -1394,7 +1427,7 @@
           }
         }
         if (sk.healPct && attacker.hp > 0) {
-          const heal = Math.round(attacker.maxHp * sk.healPct * m / 100);
+          const heal = Math.round(attacker.maxHp * sk.healPct * m / 100 * (attacker.isPlayer ? Math.pow(1.2, passiveCount('healboost')) : 1));
           if (sk.overheal) {
             // 最大体力のX%の値にする。強化で100%を超えれば最大体力を超える
             const before = attacker.hp;
@@ -1455,7 +1488,6 @@
         }
         if (notes.length) banner += ' ' + notes.join('、') + '。';
       }
-      if (shuffled) { banner += '（デッキをシャッフル！）'; sfx('shuffle'); }
       attacker.nextTime += intervalOf(attacker);
       S.stats.hp = Math.max(0, Math.ceil(player.hp));
       syncPlayerPiles();
@@ -1472,16 +1504,7 @@
     S.stats.hp = Math.max(0, Math.ceil(player.hp));
     S.inBattle = false;
 
-    if (S.retire) {
-      S.retire = false;
-      S.stats.hp = 0;
-      sfx('defeat');
-      render(hudHTML() + '<div class="panel grow center"><div style="font-size:76px">🏳️</div><h2>' +
-        'リタイアした…</h2><p class="note">到達階層 ' + S.floor + '階で挑戦を終えた。</p></div>' +
-        '<button class="big-btn" data-act="continue">……</button>');
-      await waitAct('continue');
-      return;
-    }
+    if (S.retire) return;
     if (player.hp <= 0) {
       sfx('defeat');
       render(hudHTML() + '<div class="panel grow center"><div style="font-size:76px">' + enemy.icon + '</div><h2>' +
@@ -1755,7 +1778,7 @@
     let deleteUsed = false;
 
     while (true) {
-      const deletePrice = shopPrice(50 * (S.deleteCount + 1));
+      const deletePrice = Math.max(10, Math.round(shopPrice(50 * (S.deleteCount + 1)) * Math.pow(0.7, passiveCount('haggle')) / 10) * 10);
       const deleteDisabled = deleteUsed || !S.deck.length || S.gold < deletePrice;
       render(hudHTML() +
         '<div class="panel center"><h2>🏪 ショップ</h2>' +
