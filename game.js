@@ -1224,6 +1224,9 @@
       const atkSide = attacker.isPlayer ? 'player' : 'foe';
       const defSide = defender.isPlayer ? 'player' : 'foe';
       actions++;
+      lastHit = null;
+      skillPop = null;
+      actingSide = null;
       // 継続回復・継続ダメージは自分の行動開始時に発動する
       if (attacker.regens.length) {
         let healSum = 0;
@@ -1410,6 +1413,10 @@
       const nextT = Math.min(player.nextTime, foe.nextTime);
       await waitTurn(1150, simNow, nextT);
       actingSide = null;
+      skillPop = null;
+      lastHit = null;
+      simNow = nextT;
+      if (player.hp > 0 && foe.hp > 0) drawBattle();
     }
     syncPlayerPiles();
     S.stats.hp = Math.max(0, Math.ceil(player.hp));
