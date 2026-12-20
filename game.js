@@ -666,15 +666,7 @@
   }
 
   // デッキは山札（未使用）と使用済みに分かれ、使用状況は次の戦闘に持ち越す。
-  // 山札が空になったら使用済みをシャッフルして山札に戻す。
-  function reshuffleIfNeeded() {
-    if (S.drawPile.length === 0 && S.usedPile.length > 0) {
-      S.drawPile = shuffle(S.usedPile);
-      S.usedPile = [];
-      return true;
-    }
-    return false;
-  }
+  // 山札が空になっても戦闘外では戻さない。次の戦闘で1行動使ってシャッフルする。
   function gainCard(card) {
     S.deck.push(card);
     // 山札のランダムな位置に混ぜる
@@ -684,7 +676,49 @@
     S.deck = S.deck.filter(function (c) { return c.uid !== card.uid; });
     S.drawPile = S.drawPile.filter(function (c) { return c.uid !== card.uid; });
     S.usedPile = S.usedPile.filter(function (c) { return c.uid !== card.uid; });
-    reshuffleIfNeeded();
+  }
+
+  // 進行状況の保存・再開（ローカルストレージ）
+  function saveRun() {
+    if (!S || S.stats.hp <= 0) return;
+    try {
+      localStorage.setItem('tower-save', JSON.stringify({
+        floor: S.floor, gold: S.gold, stats: S.stats, deck: S.deck,
+        drawUids: S.drawPile.map(function (c) { return c.uid; }),
+        usedUids: S.usedPile.map(function (c) { return c.uid; }),
+        passives: S.passives, deleteCount: S.deleteCount, kills: S.kills,
+        uidCounter: uidCounter
+      }));
+    } catch (e) {}
+  }
+  function loadSaveData() {
+    try {
+      const d = JSON.parse(localStorage.getItem('tower-save') || 'null');
+      if (d && d.floor >= 1 && d.stats && d.stats.hp > 0 && Array.isArray(d.deck)) return d;
+    } catch (e) {}
+    return null;
+  }
+  function clearSave() {
+    try { localStorage.removeItem('tower-save'); } catch (e) {}
+  }
+  function resumeRun(d) {
+    scoreSent = false;
+    const byUid = {};
+    d.deck.forEach(function (c) { byUid[c.uid] = c; });
+    const pile = function (uids) {
+      return (uids || []).map(function (u) { return byUid[u]; }).filter(Boolean);
+    };
+    let draw = pile(d.drawUids), used = pile(d.usedUids);
+    // 山札にも使用済みにもいないカードは使用済みへ（念のため）
+    d.deck.forEach(function (c) {
+      if (draw.indexOf(c) < 0 && used.indexOf(c) < 0) used.push(c);
+    });
+    uidCounter = Math.max(d.uidCounter || 1, 1);
+    S = {
+      floor: d.floor, gold: d.gold, stats: d.stats, deck: d.deck,
+      drawPile: draw, usedPile: used, passives: d.passives || [],
+      deleteCount: d.deleteCount || 0, kills: d.kills || 0, onAction: null
+    };
   }
 
   function newRun() {
@@ -882,7 +916,7 @@
     }
     appEl().insertAdjacentHTML('beforeend', overlayHTML(
       '<h2>🃏 デッキ（全' + S.deck.length + '枚）</h2>' +
-      '<p class="note">山札はシャッフルされた順に使う。使い切ると使用済みをシャッフルして戻す。使用状況は次の戦闘にも持ち越す。</p>' +
+      '<p class="note">山札はシャッフルされた順に使う。使い切ったら、次の行動を使って使用済みをシャッフルして戻す。使用状況は次の戦闘にも持ち越す。</p>' +
       '<div class="deck-section">🂠 未使用（山札）' + unused.length + '枚</div>' + grid(unused, false) +
       '<div class="deck-section used">🗑️ 使用済み ' + used.length + '枚</div>' + grid(used, true)));
   }
@@ -1000,6 +1034,7 @@
   async function mainLoop() {
     try {
     while (S.stats.hp > 0 && !S.retire) {
+      saveRun();
       const choices = genChoices();
       const isBoss = S.floor % 10 === 0;
       const isMirror = S.floor % 100 === 0;
@@ -1033,6 +1068,7 @@
   }
 
   async function gameOver() {
+    clearSave();
     const score = S.floor;
     render('<div class="spacer"></div><div class="panel center">' +
       '<div style="font-size:60px">💀</div><h2>力尽きた…</h2>' +
@@ -1204,7 +1240,6 @@
   async function doBattle(enemy) {
     S.inBattle = true;
     S.retire = false;
-    reshuffleIfNeeded();
     const es = effStats();
     const player = makeFighter('あなた', '🦸', S.stats.hp, effMaxHp(),
       { atk: es.atk, matk: es.matk, def: es.def, mdef: es.mdef, spd: es.spd },
@@ -1884,17 +1919,27 @@
       }
     });
     newRun();
+    const savedData = loadSaveData();
     render('<h1 class="title" style="font-size:31px">Tower of<br>Two Choices</h1>' +
       '<div class="subtitle">二択の塔<br>右か、左か。二択を選び、育てて、どこまで登れるか。<br>10階層ごとにボス部屋が待っている。</div>' +
       '<div class="panel grow"><h2>遊び方</h2><p class="note">' +
       '・毎階層、左右2つの選択肢から1つを選んで進む（休息／戦闘／イベント／ショップ）。休息では回復・トレーニング・スキル強化から1つ。<br>' +
-      '・戦闘はオート。スキルカードはシャッフルされた山札から順に使い、使い切ると使用済みをシャッフルして戻す。<br>' +
+      '・戦闘はオート。スキルカードはシャッフルされた山札から順に使い、使い切ったら1行動を使って使用済みをシャッフルして戻す。<br>' +
       '・山札と使用済みの状態は次の戦闘に持ち越す。1回限りの強力なカードも、シャッフルされるまで戻らない。<br>' +
       '・弱いカードも必ず回ってくる。カード削除はショップでのみ可能。戦闘に勝つとトレーニング効果も得られる。<br>' +
       '・勝つと相手のスキルを必ず1枚もらう。10階層ごとのボスを倒すとパッシブももらえる。<br>' +
       '・体力が0になったら終わり。到達階層がスコアになる。<br>' +
       '・⚙️ボタンで効果音とゲーム速度を変えられる。</p></div>' +
-      '<button class="big-btn" data-act="start">塔に挑む</button>');
-    waitAct('start').then(function () { mainLoop(); });
+      (savedData
+        ? '<button class="big-btn" data-act="resume">▶ ' + savedData.floor + '階層から再開する</button>' +
+          '<button class="sub-btn" data-act="start">最初から挑む（保存データは消えます）</button>'
+        : '<button class="big-btn" data-act="start">塔に挑む</button>'));
+    S.onAction = function (act) {
+      if (act !== 'start' && act !== 'resume') return;
+      S.onAction = null;
+      if (act === 'resume' && savedData) resumeRun(savedData);
+      else { clearSave(); newRun(); }
+      mainLoop();
+    };
   };
 })();
