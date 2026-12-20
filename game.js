@@ -341,7 +341,8 @@
   .choice .c-desc{font-size:12.5px;color:#c3ccf5;line-height:1.55}
   .choice.boss{border-color:#ffd34d;background:linear-gradient(160deg,#5a2a4a,#2a1430)}
   .tile-row{display:flex;gap:8px;flex:none}
-  .tile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}
+  .tile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1 1 auto;min-height:0;
+    overflow-y:auto;align-content:start;padding-bottom:4px;-webkit-overflow-scrolling:touch}
   .tile-grid.cols3{grid-template-columns:repeat(3,1fr)}
   .tile{flex:1;min-width:0;border-radius:14px;padding:10px 4px 8px;color:#eef1ff;text-align:center;
     background:linear-gradient(160deg,#2c3773,#1a2150);border:2px solid #4a5696;touch-action:manipulation;position:relative}
