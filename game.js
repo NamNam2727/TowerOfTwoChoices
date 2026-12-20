@@ -1545,7 +1545,7 @@
     gainCard(makeCard(uniqueIds[chosen])); sfx('card');
 
     if (enemy.isBoss) {
-      await choosePassive(shuffle(PASSIVES).slice(0, 3), '👑 ボスの宝箱');
+      await choosePassive(passiveCandidates(3), '👑 ボスの宝箱');
     }
   }
 
@@ -1563,6 +1563,12 @@
       '<button class="big-btn" data-act="continue">進む</button>');
     confetti(40);
     await waitAct('continue');
+  }
+  // パッシブ候補：全種類を入手するまでは未所持のものだけが出る
+  function passiveCandidates(n) {
+    const unowned = PASSIVES.filter(function (p) { return passiveCount(p.id) === 0; });
+    const pool = unowned.length ? unowned : PASSIVES;
+    return shuffle(pool).slice(0, n);
   }
   function gainPassive(id) {
     S.passives.push(id);
@@ -1741,7 +1747,7 @@
       await waitAct('continue');
     }
     if (e.passive) {
-      const p = pick(PASSIVES);
+      const p = passiveCandidates(1)[0];
       gainPassive(p.id); sfx('good');
       render(hudHTML() + '<div class="panel grow center"><div style="font-size:52px">' + p.icon + '</div>' +
         '<h2>' + esc(p.name) + 'を獲得！</h2><p class="note">' + esc(p.desc) + '</p></div>' +
@@ -1773,7 +1779,7 @@
       const rarity = randomShopRarity();
       items.push({ skillId: randomSkillByRarity(rarity), price: shopPrice(RARITY[rarity].price), sold: false });
     }
-    const passive = pick(PASSIVES);
+    const passive = passiveCandidates(1)[0];
     const passiveItem = { passive: passive, price: shopPrice(250), sold: false };
     let deleteUsed = false;
 
