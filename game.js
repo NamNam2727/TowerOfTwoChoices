@@ -72,7 +72,41 @@
     supernova: { name: '超新星', rarity: 'UR', kind: 'magic', mult: 390, once: true },
     phoenix:   { name: '不死鳥の加護', rarity: 'UR', healPct: 100, once: true },
     infinity:  { name: '無限連撃', rarity: 'UR', kind: 'phys', mult: 125, hits: 5, once: true },
-    timewarp:  { name: '時の加速', rarity: 'UR', once: true, effects: [{ target: 'self', stat: 'spd', pct: 60 }, { target: 'self', stat: 'atk', pct: 25 }, { target: 'self', stat: 'matk', pct: 25 }] }
+    timewarp:  { name: '時の加速', rarity: 'UR', once: true, effects: [{ target: 'self', stat: 'spd', pct: 60 }, { target: 'self', stat: 'atk', pct: 25 }, { target: 'self', stat: 'matk', pct: 25 }] },
+
+    // ---- ユニークスキル（そのモンスターしか保有しない。ショップ・イベント・鍛冶屋には出ない） ----
+    u_slime:    { name: 'スライムプレス', rarity: 'R', unique: true, kind: 'phys', mult: 150, effects: [{ target: 'self', stat: 'def', pct: 10 }] },
+    u_goblin:   { name: 'ゴブリンダガー', rarity: 'R', unique: true, kind: 'phys', mult: 130, effects: [{ target: 'self', stat: 'spd', pct: 20 }] },
+    u_bat:      { name: '超音波', rarity: 'R', unique: true, kind: 'magic', mult: 120, effects: [{ target: 'foe', stat: 'spd', pct: -20 }] },
+    u_mush:     { name: '毒胞子', rarity: 'R', unique: true, kind: 'magic', mult: 140, effects: [{ target: 'foe', stat: 'def', pct: -15 }] },
+    u_skeleton: { name: '骸骨の槍', rarity: 'R', unique: true, kind: 'phys', mult: 170 },
+    u_mage:     { name: '闇の渦', rarity: 'SR', unique: true, kind: 'magic', mult: 190 },
+    u_orc:      { name: 'オークスマッシュ', rarity: 'SR', unique: true, kind: 'phys', mult: 210, recoilPct: 10 },
+    u_golem:    { name: '大地の一撃', rarity: 'SR', unique: true, kind: 'phys', mult: 200, effects: [{ target: 'self', stat: 'def', pct: 20 }] },
+    u_vampire:  { name: '夜の抱擁', rarity: 'SR', unique: true, kind: 'magic', mult: 150, drainPct: 60 },
+    u_chimera:  { name: '三獣咆哮', rarity: 'SR', unique: true, kind: 'phys', mult: 110, hits: 3 },
+    u_lich:     { name: '死の宣告', rarity: 'SR', unique: true, kind: 'magic', mult: 220, effects: [{ target: 'foe', stat: 'mdef', pct: -20 }] },
+    u_drake:    { name: '竜炎', rarity: 'SR', unique: true, kind: 'magic', mult: 240 },
+    u_witch:    { name: '腐敗の霧', rarity: 'SR', unique: true, kind: 'magic', mult: 130, effects: [{ target: 'foe', stat: 'atk', pct: -15 }] },
+    u_seraph:   { name: '天使の羽ばたき', rarity: 'SR', unique: true, healPct: 35, effects: [{ target: 'self', stat: 'spd', pct: 20 }] },
+    u_timekeeper: { name: '時止め', rarity: 'UR', unique: true, once: true, addNoop: 1, effects: [{ target: 'foe', stat: 'spd', pct: -20 }] },
+    u_imp:      { name: 'いたずら', rarity: 'R', unique: true, addNoop: 1 },
+    u_bomber:   { name: '自爆', rarity: 'SR', unique: true, kind: 'phys', mult: 260, recoilPct: 30 },
+    u_spider:   { name: '猛毒の牙', rarity: 'R', unique: true, kind: 'phys', mult: 110, dot: { pct: 4, turns: 3 } },
+    u_treant:   { name: '森の祝福', rarity: 'R', unique: true, regen: { pct: 5, turns: 3 } },
+    u_turtle:   { name: '水晶の甲羅', rarity: 'SR', unique: true, invuln: 2 },
+    u_ogre:     { name: '鬼王粉砕', rarity: 'UR', unique: true, once: true, kind: 'phys', mult: 300, recoilPct: 15 },
+    u_hydra:    { name: '九頭連撃', rarity: 'UR', unique: true, kind: 'phys', mult: 70, hits: 5 },
+    u_demon:    { name: '魔王波', rarity: 'UR', unique: true, once: true, kind: 'magic', mult: 320 },
+    u_titan:    { name: '大地崩壊', rarity: 'UR', unique: true, once: true, kind: 'phys', mult: 280, effects: [{ target: 'foe', stat: 'spd', pct: -30 }] },
+    u_lichk:    { name: '冥府の呼び声', rarity: 'UR', unique: true, kind: 'magic', mult: 260, healPct: 30 },
+    u_dragon:   { name: '古龍の咆哮', rarity: 'UR', unique: true, kind: 'phys', mult: 180, hits: 2, effects: [{ target: 'foe', stat: 'atk', pct: -20 }] },
+    u_succubus: { name: '夢の霧', rarity: 'UR', unique: true, once: true, addNoop: 2 },
+    u_ifrit:    { name: '地獄の業火', rarity: 'UR', unique: true, once: true, kind: 'magic', mult: 300, recoilPct: 20, dot: { pct: 3, turns: 3 } },
+    u_unicorn:  { name: '聖なる守り', rarity: 'UR', unique: true, once: true, invuln: 3, regen: { pct: 4, turns: 3 } },
+
+    // 戦闘中だけ相手デッキに混ぜられる一時カード（保有はできない）
+    noop:       { name: '何もしない', rarity: 'N', unique: true, noop: true }
   };
 
   const PASSIVES = [
@@ -98,27 +132,38 @@
 
   // deckはスキルIDの並び。minFloor以降に出現。
   const MONSTERS = [
-    { id: 'slime',    name: 'スライム',     icon: '🟢', minFloor: 1,  hp: 55,  atk: 14, matk: 8,  def: 6,  mdef: 6,  spd: 80,  gold: 25, deck: ['normal', 'normal', 'slash', 'heal_s'] },
-    { id: 'goblin',   name: 'ゴブリン',     icon: '👺', minFloor: 1,  hp: 62,  atk: 16, matk: 6,  def: 8,  mdef: 5,  spd: 105, gold: 32, deck: ['normal', 'slash', 'double', 'focus'] },
-    { id: 'bat',      name: 'コウモリ',     icon: '🦇', minFloor: 1,  hp: 48,  atk: 15, matk: 10, def: 5,  mdef: 7,  spd: 135, gold: 28, deck: ['double', 'normal', 'drain', 'haste'] },
-    { id: 'mush',     name: 'キノコ魔人',   icon: '🍄', minFloor: 3,  hp: 75,  atk: 13, matk: 17, def: 9,  mdef: 11, spd: 85,  gold: 38, deck: ['poison', 'fire', 'heal_s', 'guard'] },
-    { id: 'skeleton', name: 'スケルトン',   icon: '💀', minFloor: 5,  hp: 80,  atk: 19, matk: 8,  def: 12, mdef: 7,  spd: 95,  gold: 45, deck: ['slash', 'heavy', 'normal', 'guard'] },
-    { id: 'mage',     name: '闇魔導士',     icon: '🧙', minFloor: 7,  hp: 70,  atk: 9,  matk: 23, def: 7,  mdef: 14, spd: 100, gold: 55, deck: ['fire', 'ice', 'meditate', 'thunder'] },
-    { id: 'orc',      name: 'オーク戦士',   icon: '👹', minFloor: 9,  hp: 105, atk: 22, matk: 6,  def: 13, mdef: 8,  spd: 90,  gold: 58, deck: ['heavy', 'slash', 'rage', 'normal'] },
-    { id: 'golem',    name: 'ゴーレム',     icon: '🗿', minFloor: 12, hp: 150, atk: 21, matk: 8,  def: 22, mdef: 12, spd: 65,  gold: 70, deck: ['heavy', 'guard', 'normal', 'barrier'] },
-    { id: 'vampire',  name: 'ヴァンパイア', icon: '🧛', minFloor: 15, hp: 110, atk: 24, matk: 20, def: 13, mdef: 15, spd: 125, gold: 85, deck: ['drain', 'double', 'slow', 'heal_m'] },
-    { id: 'chimera',  name: 'キメラ',       icon: '🦁', minFloor: 18, hp: 135, atk: 26, matk: 22, def: 15, mdef: 15, spd: 115, gold: 95, deck: ['triple', 'fire', 'heavy', 'rage'] },
-    { id: 'lich',     name: 'リッチ',       icon: '☠️', minFloor: 22, hp: 120, atk: 12, matk: 32, def: 13, mdef: 24, spd: 105, gold: 110, deck: ['thunder', 'curse', 'meditate', 'meteor'] },
-    { id: 'drake',    name: 'ドレイク',     icon: '🐲', minFloor: 26, hp: 165, atk: 30, matk: 26, def: 18, mdef: 18, spd: 110, gold: 125, deck: ['heavy', 'thunder', 'berserk', 'dragon'] }
+    { id: 'slime',    name: 'スライム',     icon: '🟢', minFloor: 1,  hp: 55,  atk: 14, matk: 8,  def: 6,  mdef: 6,  spd: 80,  gold: 25, deck: ['u_slime', 'normal', 'slash', 'heal_s'] },
+    { id: 'goblin',   name: 'ゴブリン',     icon: '👺', minFloor: 1,  hp: 62,  atk: 16, matk: 6,  def: 8,  mdef: 5,  spd: 105, gold: 32, deck: ['u_goblin', 'slash', 'double', 'focus'] },
+    { id: 'bat',      name: 'コウモリ',     icon: '🦇', minFloor: 1,  hp: 48,  atk: 15, matk: 10, def: 5,  mdef: 7,  spd: 135, gold: 28, deck: ['u_bat', 'double', 'drain', 'haste'] },
+    { id: 'mush',     name: 'キノコ魔人',   icon: '🍄', minFloor: 3,  hp: 75,  atk: 13, matk: 17, def: 9,  mdef: 11, spd: 85,  gold: 38, deck: ['u_mush', 'poison', 'fire', 'heal_s'] },
+    { id: 'skeleton', name: 'スケルトン',   icon: '💀', minFloor: 5,  hp: 80,  atk: 19, matk: 8,  def: 12, mdef: 7,  spd: 95,  gold: 45, deck: ['u_skeleton', 'slash', 'heavy', 'guard'] },
+    { id: 'mage',     name: '闇魔導士',     icon: '🧙', minFloor: 7,  hp: 70,  atk: 9,  matk: 23, def: 7,  mdef: 14, spd: 100, gold: 55, deck: ['u_mage', 'fire', 'ice', 'thunder'] },
+    { id: 'orc',      name: 'オーク戦士',   icon: '👹', minFloor: 9,  hp: 105, atk: 22, matk: 6,  def: 13, mdef: 8,  spd: 90,  gold: 58, deck: ['u_orc', 'heavy', 'slash', 'rage'] },
+    { id: 'golem',    name: 'ゴーレム',     icon: '🗿', minFloor: 12, hp: 150, atk: 21, matk: 8,  def: 22, mdef: 12, spd: 65,  gold: 70, deck: ['u_golem', 'heavy', 'guard', 'barrier'] },
+    { id: 'vampire',  name: 'ヴァンパイア', icon: '🧛', minFloor: 15, hp: 110, atk: 24, matk: 20, def: 13, mdef: 15, spd: 125, gold: 85, deck: ['u_vampire', 'drain', 'double', 'heal_m'] },
+    { id: 'chimera',  name: 'キメラ',       icon: '🦁', minFloor: 18, hp: 135, atk: 26, matk: 22, def: 15, mdef: 15, spd: 115, gold: 95, deck: ['u_chimera', 'triple', 'fire', 'rage'] },
+    { id: 'lich',     name: 'リッチ',       icon: '☠️', minFloor: 22, hp: 120, atk: 12, matk: 32, def: 13, mdef: 24, spd: 105, gold: 110, deck: ['u_lich', 'thunder', 'curse', 'meteor'] },
+    { id: 'drake',    name: 'ドレイク',     icon: '🐲', minFloor: 26, hp: 165, atk: 30, matk: 26, def: 18, mdef: 18, spd: 110, gold: 125, deck: ['u_drake', 'heavy', 'thunder', 'dragon'] },
+    { id: 'spider',   name: '毒蜘蛛',       icon: '🕷️', minFloor: 4,  hp: 65,  atk: 17, matk: 10, def: 8,  mdef: 8,  spd: 115, gold: 40,  deck: ['u_spider', 'poison', 'slash', 'slow'] },
+    { id: 'imp',      name: 'いたずら小鬼', icon: '🃏', minFloor: 6,  hp: 68,  atk: 16, matk: 18, def: 8,  mdef: 12, spd: 125, gold: 48,  deck: ['u_imp', 'slash', 'double', 'haste'] },
+    { id: 'witch',    name: '腐敗の魔女',   icon: '🧙‍♀️', minFloor: 8,  hp: 78,  atk: 10, matk: 24, def: 9,  mdef: 16, spd: 95,  gold: 58,  deck: ['u_witch', 'weaken', 'poison', 'meditate'] },
+    { id: 'bomber',   name: '爆弾魔',       icon: '💣', minFloor: 10, hp: 95,  atk: 24, matk: 12, def: 10, mdef: 10, spd: 85,  gold: 65,  deck: ['u_bomber', 'heavy', 'slash', 'focus'] },
+    { id: 'treant',   name: '樹人トレント', icon: '🌳', minFloor: 11, hp: 140, atk: 20, matk: 14, def: 18, mdef: 14, spd: 60,  gold: 68,  deck: ['u_treant', 'guard', 'heavy', 'heal_s'] },
+    { id: 'turtle',   name: '水晶亀',       icon: '🐢', minFloor: 13, hp: 130, atk: 18, matk: 16, def: 24, mdef: 20, spd: 55,  gold: 72,  deck: ['u_turtle', 'guard', 'heavy', 'slash'] },
+    { id: 'seraph',   name: 'セラフ',       icon: '🪽', minFloor: 14, hp: 105, atk: 18, matk: 26, def: 14, mdef: 20, spd: 110, gold: 85,  deck: ['u_seraph', 'holy', 'heal_m', 'thunder'] },
+    { id: 'timekeeper', name: '時の番人',   icon: '⏰', minFloor: 24, hp: 150, atk: 24, matk: 30, def: 18, mdef: 22, spd: 120, gold: 120, deck: ['u_timekeeper', 'timewarp', 'slow', 'thunder'] }
   ];
 
   const BOSSES = [
-    { id: 'ogre',   name: 'オーガキング', icon: '🧌', hp: 130, atk: 24, matk: 10, def: 14, mdef: 10, spd: 88,  gold: 90,  deck: ['heavy', 'slash', 'rage', 'execute', 'normal'] },
-    { id: 'hydra',  name: 'ヒドラ',       icon: '🐍', hp: 145, atk: 22, matk: 20, def: 13, mdef: 16, spd: 100, gold: 100, deck: ['triple', 'poison', 'heal_m', 'berserk', 'normal'] },
-    { id: 'demon',  name: '魔王の影',     icon: '😈', hp: 125, atk: 20, matk: 30, def: 12, mdef: 20, spd: 112, gold: 110, deck: ['thunder', 'curse', 'meditate', 'meteor', 'supernova'] },
-    { id: 'titan',  name: '古代巨人',     icon: '🏔️', hp: 190, atk: 27, matk: 12, def: 24, mdef: 14, spd: 70,  gold: 105, deck: ['heavy', 'barrier', 'execute', 'guard', 'dragon'] },
-    { id: 'lichk',  name: '不死王',       icon: '👻', hp: 135, atk: 16, matk: 32, def: 15, mdef: 24, spd: 102, gold: 115, deck: ['curse', 'thunder', 'heal_l', 'meteor', 'phoenix'] },
-    { id: 'dragon', name: '古龍',         icon: '🐉', hp: 170, atk: 29, matk: 27, def: 18, mdef: 18, spd: 108, gold: 130, deck: ['berserk', 'thunder', 'rage', 'dragon', 'infinity'] }
+    { id: 'ogre',   name: 'オーガキング', icon: '🧌', hp: 130, atk: 24, matk: 10, def: 14, mdef: 10, spd: 88,  gold: 90,  deck: ['u_ogre', 'heavy', 'slash', 'rage', 'execute'] },
+    { id: 'hydra',  name: 'ヒドラ',       icon: '🐍', hp: 145, atk: 22, matk: 20, def: 13, mdef: 16, spd: 100, gold: 100, deck: ['u_hydra', 'triple', 'poison', 'heal_m', 'berserk'] },
+    { id: 'demon',  name: '魔王の影',     icon: '😈', hp: 125, atk: 20, matk: 30, def: 12, mdef: 20, spd: 112, gold: 110, deck: ['u_demon', 'thunder', 'curse', 'meteor', 'supernova'] },
+    { id: 'titan',  name: '古代巨人',     icon: '🏔️', hp: 190, atk: 27, matk: 12, def: 24, mdef: 14, spd: 70,  gold: 105, deck: ['u_titan', 'heavy', 'barrier', 'execute', 'dragon'] },
+    { id: 'lichk',  name: '不死王',       icon: '👻', hp: 135, atk: 16, matk: 32, def: 15, mdef: 24, spd: 102, gold: 115, deck: ['u_lichk', 'curse', 'thunder', 'heal_l', 'phoenix'] },
+    { id: 'dragon', name: '古龍',         icon: '🐉', hp: 170, atk: 29, matk: 27, def: 18, mdef: 18, spd: 108, gold: 130, deck: ['u_dragon', 'berserk', 'thunder', 'rage', 'infinity'] },
+    { id: 'succubus', name: '夢魔クイーン', icon: '💤', hp: 140, atk: 20, matk: 30, def: 14, mdef: 22, spd: 115, gold: 115, deck: ['u_succubus', 'curse', 'thunder', 'heal_l', 'weaken'] },
+    { id: 'ifrit',   name: '炎獄の巨人',   icon: '🌋', hp: 180, atk: 28, matk: 30, def: 16, mdef: 14, spd: 82,  gold: 125, deck: ['u_ifrit', 'fire', 'heavy', 'rage', 'heal_m'] },
+    { id: 'unicorn', name: '聖獣ユニコーン', icon: '🦄', hp: 155, atk: 24, matk: 28, def: 18, mdef: 22, spd: 118, gold: 125, deck: ['u_unicorn', 'holy', 'heal_l', 'thunder', 'haste'] }
   ];
 
   // イベント: actionsのoutcomesを重み付き抽選。good:trueは幸運のお守りで出やすくなる。
@@ -241,7 +286,13 @@
     thunder: '⚡', drain: '🩸', heal_m: '💖', rage: '😡', weaken: '📉', slow: '🐌',
     haste: '💨', meteor: '☄️', berserk: '🌀', holy: '✨', execute: '💀', barrier: '🔷',
     heal_l: '🌟', curse: '🔮', dragon: '🐉', supernova: '💥', phoenix: '🦅',
-    infinity: '♾️', timewarp: '⏳'
+    infinity: '♾️', timewarp: '⏳',
+    u_slime: '🟢', u_goblin: '🗡️', u_bat: '🔊', u_mush: '🍄', u_skeleton: '🦴',
+    u_mage: '🌀', u_orc: '👹', u_golem: '🪨', u_vampire: '🦇', u_chimera: '🦁',
+    u_lich: '☠️', u_drake: '🔥', u_witch: '🧙‍♀️', u_seraph: '🪽', u_timekeeper: '⏰',
+    u_imp: '🃏', u_bomber: '💣', u_spider: '🕷️', u_treant: '🌳', u_turtle: '🐢',
+    u_ogre: '🧌', u_hydra: '🐍', u_demon: '😈', u_titan: '🏔️', u_lichk: '👻',
+    u_dragon: '🐉', u_succubus: '💤', u_ifrit: '🌋', u_unicorn: '🦄', noop: '💤'
   };
 
   // ================= スタイル（スクロール不要・1画面完結） =================
@@ -560,6 +611,12 @@
       parts.push((e.target === 'self' ? '自分' : '相手') + 'の' + STAT_SHORT[e.stat] +
         (pct >= 0 ? '+' : '') + pct + '%（戦闘中）');
     });
+    if (sk.recoilPct) parts.push('反動で与ダメージの' + Math.round(sk.recoilPct * m) + '%を自分も受ける');
+    if (sk.dot) parts.push('相手に継続ダメージ（最大体力の' + Math.round(sk.dot.pct * m) + '%×' + sk.dot.turns + '回）');
+    if (sk.regen) parts.push('継続回復（最大体力の' + Math.round(sk.regen.pct * m) + '%×' + sk.regen.turns + '回）');
+    if (sk.invuln) parts.push('次の' + sk.invuln + '回のダメージを無効化');
+    if (sk.addNoop) parts.push('相手のデッキに「何もしない」カードを' + sk.addNoop + '枚混ぜる（この戦闘のみ）');
+    if (sk.noop) parts.push('何も起きない（この戦闘のみの一時カード）');
     if (sk.once) parts.push('1回限り（使ったらその戦闘中は消滅し、次の戦闘で使用済みに入る）');
     return parts.join('／');
   }
@@ -568,7 +625,8 @@
     return esc(sk.name) +
       (card.lv > 0 ? '<span class="lv-tag">+' + card.lv + '</span>' : '') +
       '<span class="rarity" style="color:' + RARITY[sk.rarity].color + '">' + sk.rarity + '</span>' +
-      (sk.once ? '<span class="once-tag">1回限り</span>' : '');
+      (sk.once ? '<span class="once-tag">1回限り</span>' : '') +
+      (sk.unique && !sk.noop ? '<span class="once-tag" style="background:#5a3a7a;color:#ecd9ff">ユニーク</span>' : '');
   }
 
   function passiveCount(id) { return S.passives.filter(function (p) { return p === id; }).length; }
@@ -1056,6 +1114,7 @@
     return {
       name: name, icon: icon, hp: hp, maxHp: maxHp, stats: stats,
       draw: drawPile, used: usedPile, gone: [], isPlayer: isPlayer,
+      dots: [], regens: [], invulnHits: 0,
       mods: { atk: 0, matk: 0, def: 0, mdef: 0, spd: 0 },
       nextTime: 0
     };
@@ -1131,7 +1190,10 @@
         '<div class="battle-banner">' + esc(banner) + '</div>' +
         deckQueueHTML());
     }
-    function syncPlayerPiles() { S.drawPile = player.draw; S.usedPile = player.used.concat(player.gone); }
+    function syncPlayerPiles() {
+      S.drawPile = player.draw.filter(function (c) { return !c.temp; });
+      S.usedPile = player.used.concat(player.gone).filter(function (c) { return !c.temp; });
+    }
     // 行動バーを進めながら待つ
     async function waitTurn(ms, fromT, toT) {
       const total = ms / SETTINGS.speed;
@@ -1160,6 +1222,34 @@
       const atkSide = attacker.isPlayer ? 'player' : 'foe';
       const defSide = defender.isPlayer ? 'player' : 'foe';
       actions++;
+      // 継続回復・継続ダメージは自分の行動開始時に発動する
+      if (attacker.regens.length) {
+        let healSum = 0;
+        attacker.regens = attacker.regens.filter(function (r) {
+          healSum += Math.round(attacker.maxHp * r.pct / 100);
+          return --r.turns > 0;
+        });
+        if (healSum > 0 && attacker.hp > 0) {
+          attacker.hp = Math.min(attacker.maxHp, attacker.hp + healSum);
+          banner = attacker.name + 'は継続回復で' + healSum + '回復した。';
+          lastHit = { target: atkSide, text: '+' + healSum };
+          sfx('heal'); drawBattle(); await sleep(650);
+        }
+      }
+      if (attacker.dots.length && attacker.hp > 0) {
+        let dotSum = 0;
+        attacker.dots = attacker.dots.filter(function (d) {
+          dotSum += Math.max(1, Math.round(attacker.maxHp * d.pct / 100));
+          return --d.turns > 0;
+        });
+        if (dotSum > 0) {
+          attacker.hp -= dotSum;
+          banner = attacker.name + 'は継続ダメージで' + dotSum + 'ダメージを受けた。';
+          lastHit = { target: atkSide, text: String(dotSum) };
+          sfx('debuff'); drawBattle(); await sleep(650);
+          if (attacker.hp <= 0) { syncPlayerPiles(); break; }
+        }
+      }
       lastHit = null;
       skillPop = null;
       actingSide = atkSide;
@@ -1185,7 +1275,7 @@
       }
       if (attacker.draw.length > 0) {
         card = attacker.draw.shift();
-        if (skillOf(card).once) attacker.gone.push(card);
+        if (card.temp || skillOf(card).once) attacker.gone.push(card);
         else attacker.used.push(card);
         if (attacker.draw.length === 0 && attacker.used.length > 0) {
           attacker.draw = shuffle(attacker.used);
@@ -1214,6 +1304,11 @@
             if (attacker.isPlayer && Math.random() < 0.10 * passiveCount('crit')) { dmg *= 1.5; crit = true; critHit = true; }
             if (defender.isPlayer) dmg *= Math.pow(0.9, passiveCount('guardian'));
             dmg = Math.max(1, Math.round(dmg));
+            if (defender.invulnHits > 0) {
+              defender.invulnHits--;
+              dmg = 0;
+              notes.push(defender.name + 'はダメージを無効化した');
+            }
             defender.hp -= dmg;
             totalDealt += dmg;
             lastHit = { target: defSide, text: (crit ? '会心 ' : '') + dmg };
@@ -1250,7 +1345,38 @@
           lastHit = { target: atkSide, text: '+' + heal };
           if (!sk.mult) sfx('heal');
         }
+        if (sk.recoilPct && totalDealt > 0 && attacker.hp > 0) {
+          const recoil = Math.round(totalDealt * sk.recoilPct * m / 100);
+          if (recoil > 0) {
+            attacker.hp -= recoil;
+            notes.push(attacker.name + 'は反動で' + recoil + 'ダメージ');
+          }
+        }
         let buffed = false, debuffed = false;
+        if (sk.dot && defender.hp > 0) {
+          defender.dots.push({ pct: sk.dot.pct * m, turns: sk.dot.turns });
+          notes.push(defender.name + 'に継続ダメージ');
+          debuffed = true;
+        }
+        if (sk.regen && attacker.hp > 0) {
+          attacker.regens.push({ pct: sk.regen.pct * m, turns: sk.regen.turns });
+          notes.push(attacker.name + 'に継続回復');
+          buffed = true;
+        }
+        if (sk.invuln && attacker.hp > 0) {
+          attacker.invulnHits += sk.invuln;
+          notes.push(attacker.name + 'は' + sk.invuln + '回ダメージ無効');
+          buffed = true;
+        }
+        if (sk.addNoop && defender.hp > 0) {
+          for (let n = 0; n < sk.addNoop; n++) {
+            const tmp = makeCard('noop', 'temp');
+            tmp.temp = true;
+            defender.draw.splice(rand(defender.draw.length + 1), 0, tmp);
+          }
+          notes.push(defender.name + 'のデッキに「何もしない」が混ざった');
+          debuffed = true;
+        }
         (sk.effects || []).forEach(function (e) {
           const target = e.target === 'self' ? attacker : defender;
           const pct = Math.round(e.pct * m);
@@ -1343,7 +1469,7 @@
 
   // ================= イベント =================
   function randomSkillByRarity(rarity) {
-    const ids = Object.keys(SKILLS).filter(function (id) { return SKILLS[id].rarity === rarity && id !== 'normal'; });
+    const ids = Object.keys(SKILLS).filter(function (id) { return SKILLS[id].rarity === rarity && id !== 'normal' && !SKILLS[id].unique; });
     return pick(ids);
   }
 
