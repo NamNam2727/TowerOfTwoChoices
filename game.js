@@ -70,7 +70,7 @@
 
     dragon:    { name: '竜牙斬', rarity: 'UR', kind: 'phys', mult: 360, once: true },
     supernova: { name: '超新星', rarity: 'UR', kind: 'magic', mult: 390, once: true },
-    phoenix:   { name: '不死鳥の加護', rarity: 'UR', healPct: 100, once: true },
+    phoenix:   { name: '不死鳥の加護', rarity: 'UR', healPct: 100, once: true, overheal: true },
     infinity:  { name: '無限連撃', rarity: 'UR', kind: 'phys', mult: 125, hits: 5, once: true },
     timewarp:  { name: '時の加速', rarity: 'UR', once: true, effects: [{ target: 'self', stat: 'spd', pct: 60 }, { target: 'self', stat: 'atk', pct: 25 }, { target: 'self', stat: 'matk', pct: 25 }] },
 
@@ -604,7 +604,9 @@
       parts.push((sk.kind === 'magic' ? '魔法' : '物理') + Math.round(sk.mult * m) + '%' +
         (sk.hits ? '×' + sk.hits + '回' : ''));
     }
-    if (sk.healPct) parts.push('体力を最大の' + Math.round(sk.healPct * m) + '%回復');
+    if (sk.healPct) parts.push(sk.overheal
+      ? '体力を最大体力の' + Math.round(sk.healPct * m) + '%にする（最大体力を超えられる）'
+      : '体力を最大の' + Math.round(sk.healPct * m) + '%回復');
     if (sk.drainPct) parts.push('与ダメージの' + Math.round(sk.drainPct * m) + '%回復');
     (sk.effects || []).forEach(function (e) {
       const pct = Math.round(e.pct * m);
@@ -1230,7 +1232,7 @@
           return --r.turns > 0;
         });
         if (healSum > 0 && attacker.hp > 0) {
-          attacker.hp = Math.min(attacker.maxHp, attacker.hp + healSum);
+          attacker.hp = Math.min(Math.max(attacker.maxHp, attacker.hp), attacker.hp + healSum);
           banner = attacker.name + 'は継続回復で' + healSum + '回復した。';
           lastHit = { target: atkSide, text: '+' + healSum };
           sfx('heal'); drawBattle(); await sleep(650);
@@ -1320,13 +1322,13 @@
           }
           if (sk.drainPct && totalDealt > 0 && attacker.hp > 0) {
             const heal = Math.round(totalDealt * sk.drainPct * m / 100);
-            attacker.hp = Math.min(attacker.maxHp, attacker.hp + heal);
+            attacker.hp = Math.min(Math.max(attacker.maxHp, attacker.hp), attacker.hp + heal);
             notes.push(attacker.name + 'は' + heal + '回復');
           }
           if (attacker.isPlayer && totalDealt > 0 && passiveCount('leech') > 0) {
             const heal = Math.round(totalDealt * 0.05 * passiveCount('leech'));
             if (heal > 0) {
-              attacker.hp = Math.min(attacker.maxHp, attacker.hp + heal);
+              attacker.hp = Math.min(Math.max(attacker.maxHp, attacker.hp), attacker.hp + heal);
               notes.push('吸血の牙で' + heal + '回復');
             }
           }
@@ -1340,10 +1342,19 @@
         }
         if (sk.healPct && attacker.hp > 0) {
           const heal = Math.round(attacker.maxHp * sk.healPct * m / 100);
-          attacker.hp = Math.min(attacker.maxHp, attacker.hp + heal);
+          if (sk.overheal) {
+            // 最大体力のX%の値にする。強化で100%を超えれば最大体力を超える
+            const before = attacker.hp;
+            attacker.hp = Math.max(attacker.hp, heal);
+            notes.push(attacker.name + 'の体力が' + Math.ceil(attacker.hp) + 'になった');
+            lastHit = { target: atkSide, text: '+' + Math.max(0, Math.ceil(attacker.hp - before)) };
+            if (!sk.mult) sfx('heal');
+          } else {
+          attacker.hp = Math.min(Math.max(attacker.maxHp, attacker.hp), attacker.hp + heal);
           notes.push(attacker.name + 'は体力を' + heal + '回復');
           lastHit = { target: atkSide, text: '+' + heal };
           if (!sk.mult) sfx('heal');
+          }
         }
         if (sk.recoilPct && totalDealt > 0 && attacker.hp > 0) {
           const recoil = Math.round(totalDealt * sk.recoilPct * m / 100);
