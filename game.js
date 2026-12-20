@@ -883,7 +883,16 @@
 
   // ================= 敵生成・選択肢 =================
   function scaleEnemy(tpl, floor, isBoss) {
-    const mult = Math.pow(1.05, floor - 1);
+    // 1〜100階は1階ごとに5%強化。101階以降は8%、201階以降は11%…と100階ごとに上がる
+    let mult = Math.pow(1.05, Math.min(floor, 100) - 1);
+    if (floor > 100) {
+      let rest = floor - 100, block = 1;
+      while (rest > 0) {
+        const n = Math.min(rest, 100);
+        mult *= Math.pow(1.05 + 0.03 * block, n);
+        rest -= n; block++;
+      }
+    }
     const defMult = 1 + (mult - 1) * 0.7;
     return {
       tplId: tpl.id, name: tpl.name, icon: tpl.icon, isBoss: !!isBoss,
@@ -906,8 +915,23 @@
     return eligible[eligible.length - 1];
   }
 
+  // 100階ごとに現れる自分のコピー（ステータスもデッキもそのまま、体力は全快）
+  function makeMirrorEnemy() {
+    const es = effStats();
+    return {
+      tplId: 'mirror', name: 'あなたのコピー', icon: '🪞', isBoss: true, isMirror: true,
+      hp: effMaxHp(), atk: es.atk, matk: es.matk, def: es.def, mdef: es.mdef, spd: es.spd,
+      gold: 500 + S.floor * 10,
+      deckIds: S.deck.map(function (c) { return c.skillId; }),
+      deckCards: S.deck.map(function (c) { return { skillId: c.skillId, lv: c.lv }; })
+    };
+  }
+
   const SLOT_TYPES = ['rest', 'battle', 'event', 'shop'];
   function genChoices() {
+    if (S.floor % 100 === 0) {
+      return [0, 1].map(function () { return { type: 'mirror', enemy: makeMirrorEnemy() }; });
+    }
     if (S.floor % 10 === 0) {
       return shuffle(BOSSES).slice(0, 2).map(function (b) {
         return { type: 'boss', enemy: scaleEnemy(b, S.floor, true) };
@@ -928,6 +952,9 @@
     else if (slot.type === 'battle') {
       icon = slot.enemy.icon; name = '戦闘<br>' + slot.enemy.name;
       desc = '勝てば相手のスキルを1枚もらえる。';
+    } else if (slot.type === 'mirror') {
+      icon = '🪞'; name = '🪞 鏡の試練<br>' + slot.enemy.name; cls += ' boss';
+      desc = 'ステータスもデッキもあなたと同じ。倒せばスキルとパッシブがもらえる。';
     } else {
       icon = slot.enemy.icon; name = '👑 ボス<br>' + slot.enemy.name; cls += ' boss';
       desc = '倒せばボスのスキルとパッシブがもらえる。';
@@ -941,9 +968,10 @@
     while (S.stats.hp > 0) {
       const choices = genChoices();
       const isBoss = S.floor % 10 === 0;
+      const isMirror = S.floor % 100 === 0;
       const bossIn = 10 - (S.floor % 10);
       render(hudHTML() +
-        '<div class="panel center"><h2>' + (isBoss ? '👑 ボス部屋！どちらのボスと戦う？' : '右か、左か。どちらへ進む？') + '</h2>' +
+        '<div class="panel center"><h2>' + (isMirror ? '🪞 ' + S.floor + '階層、鏡の試練！自分のコピーと戦え' : isBoss ? '👑 ボス部屋！どちらのボスと戦う？' : '右か、左か。どちらへ進む？') + '</h2>' +
         (isBoss ? '' : '<div class="note">ボス部屋まであと' + bossIn + '階層</div>') + '</div>' +
         '<div class="choices-row">' + choices.map(slotHTML).join('') + '</div><div class="spacer"></div>');
       const idx = parseInt(await waitAct('choice'), 10);
@@ -1134,7 +1162,9 @@
       S.drawPile, S.usedPile, true);
     const foe = makeFighter(enemy.name, enemy.icon, enemy.hp, enemy.hp,
       { atk: enemy.atk, matk: enemy.matk, def: enemy.def, mdef: enemy.mdef, spd: enemy.spd },
-      shuffle(enemy.deckIds.map(function (id) { return makeCard(id, 'enemy'); })), [], false);
+      shuffle(enemy.deckCards
+        ? enemy.deckCards.map(function (c) { const card = makeCard(c.skillId, 'enemy'); card.lv = c.lv; return card; })
+        : enemy.deckIds.map(function (id) { return makeCard(id, 'enemy'); })), [], false);
     player.nextTime = 1000 / Math.max(1, effStat(player, 'spd'));
     if (passiveCount('first') > 0) player.nextTime *= Math.pow(0.5, passiveCount('first'));
     foe.nextTime = 1000 / Math.max(1, effStat(foe, 'spd'));
@@ -1161,7 +1191,7 @@
             esc(skillOf(skillPop.card).name) + (skillPop.card.lv ? ' +' + skillPop.card.lv : '') + '</div>'
           : '') +
         (hit ? '<div class="dmg-pop">' + esc(lastHit.text) + '</div>' : '') +
-        '<div class="' + spriteCls + '">' + (side === 'player' ? PLAYER_SVG : f.icon) + '</div>' +
+        '<div class="' + spriteCls + '">' + (side === 'player' || enemy.isMirror ? PLAYER_SVG : f.icon) + '</div>' +
         '<div class="actor-name">' + esc(f.name) + '</div>' +
         '<div class="hpbar"><div class="hpfill' + (f.isPlayer ? '' : ' foe') + '" style="width:' + pct + '%"></div></div>' +
         '<div class="actor-hp">❤️ ' + Math.max(0, Math.ceil(f.hp)) + ' / ' + f.maxHp + '</div>' +
