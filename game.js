@@ -546,6 +546,7 @@
       case 'tier3': [784, 988, 1175, 1568, 2093].forEach(function (f, i) { tone(f, 0.24, 'square', 0.12, i * 0.1); }); noiseBurst(0.4, 0.1, 0.1); break;
     }
   }
+  let retireConfirm = false;
   function showSettingsOverlay() {
     closeOverlay();
     settingsOpen = true;
@@ -561,7 +562,14 @@
       '<div class="seg">' + [1, 2, 4].map(function (v) {
         return '<button data-act="setting-speed" data-val="' + v + '" class="' + (SETTINGS.speed === v ? 'on' : '') + '">×' + v + '</button>';
       }).join('') + '</div>' +
-      '<p class="note">設定を開いている間、ゲームは止まります。</p>'));
+      '<p class="note">設定を開いている間、ゲームは止まります。</p>' +
+      (S && S.inBattle
+        ? (retireConfirm
+          ? '<div class="set-label">🏳️ 本当にリタイアしますか？<br>敗北として到達階層がランキングに送信されます。</div>' +
+            '<div class="seg"><button data-act="retire-yes">リタイアする</button>' +
+            '<button data-act="retire-no">やめる</button></div>'
+          : '<button class="sub-btn" data-act="retire">🏳️ リタイアする</button>')
+        : '')));
   }
 
   // ================= 状態・ユーティリティ =================
@@ -802,12 +810,21 @@
       SETTINGS.speed = parseInt(val, 10); saveSettings(); showSettingsOverlay(); sfx('confirm');
       return;
     }
+    if (act === 'retire') { sfx('click'); retireConfirm = true; showSettingsOverlay(); return; }
+    if (act === 'retire-no') { sfx('cancel'); retireConfirm = false; showSettingsOverlay(); return; }
+    if (act === 'retire-yes') {
+      sfx('defeat'); retireConfirm = false;
+      if (S) S.retire = true;
+      closeOverlay();
+      return;
+    }
     if (act === 'choice' || act === 'rest' || act === 'event') sfx('choice');
     else sfx('click');
     dispatch(act, val);
   }
   function closeOverlay() {
     settingsOpen = false;
+    retireConfirm = false;
     const ov = document.getElementById('overlay');
     if (ov) ov.remove();
   }
@@ -1155,6 +1172,8 @@
   }
 
   async function doBattle(enemy) {
+    S.inBattle = true;
+    S.retire = false;
     reshuffleIfNeeded();
     const es = effStats();
     const player = makeFighter('あなた', '🦸', S.stats.hp, effMaxHp(),
@@ -1249,7 +1268,7 @@
     drawBattle();
     await waitTurn(1050, 0, Math.min(player.nextTime, foe.nextTime));
 
-    while (player.hp > 0 && foe.hp > 0) {
+    while (player.hp > 0 && foe.hp > 0 && !S.retire) {
       const attacker = player.nextTime <= foe.nextTime ? player : foe;
       const defender = attacker === player ? foe : player;
       const atkSide = attacker.isPlayer ? 'player' : 'foe';
@@ -1451,7 +1470,18 @@
     }
     syncPlayerPiles();
     S.stats.hp = Math.max(0, Math.ceil(player.hp));
+    S.inBattle = false;
 
+    if (S.retire) {
+      S.retire = false;
+      S.stats.hp = 0;
+      sfx('defeat');
+      render(hudHTML() + '<div class="panel grow center"><div style="font-size:76px">🏳️</div><h2>' +
+        'リタイアした…</h2><p class="note">到達階層 ' + S.floor + '階で挑戦を終えた。</p></div>' +
+        '<button class="big-btn" data-act="continue">……</button>');
+      await waitAct('continue');
+      return;
+    }
     if (player.hp <= 0) {
       sfx('defeat');
       render(hudHTML() + '<div class="panel grow center"><div style="font-size:76px">' + enemy.icon + '</div><h2>' +
