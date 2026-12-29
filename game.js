@@ -679,11 +679,12 @@
   }
 
   // 進行状況の保存・再開（ローカルストレージ）
-  function saveRun() {
+  function saveRun(choices) {
     if (!S || S.stats.hp <= 0) return;
     try {
       localStorage.setItem('tower-save', JSON.stringify({
         floor: S.floor, gold: S.gold, stats: S.stats, deck: S.deck,
+        choices: choices || null,
         drawUids: S.drawPile.map(function (c) { return c.uid; }),
         usedUids: S.usedPile.map(function (c) { return c.uid; }),
         passives: S.passives, deleteCount: S.deleteCount, kills: S.kills,
@@ -717,7 +718,8 @@
     S = {
       floor: d.floor, gold: d.gold, stats: d.stats, deck: d.deck,
       drawPile: draw, usedPile: used, passives: d.passives || [],
-      deleteCount: d.deleteCount || 0, kills: d.kills || 0, onAction: null
+      deleteCount: d.deleteCount || 0, kills: d.kills || 0, onAction: null,
+      savedChoices: (Array.isArray(d.choices) && d.choices.length === 2) ? d.choices : null
     };
   }
 
@@ -1034,8 +1036,10 @@
   async function mainLoop() {
     try {
     while (S.stats.hp > 0 && !S.retire) {
-      saveRun();
-      const choices = genChoices();
+      // 再開時は保存済みの選択肢をそのまま出す（リセマラ防止）
+      const choices = S.savedChoices || genChoices();
+      S.savedChoices = null;
+      saveRun(choices);
       const isBoss = S.floor % 10 === 0;
       const isMirror = S.floor % 100 === 0;
       const bossIn = 10 - (S.floor % 10);
