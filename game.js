@@ -1394,7 +1394,8 @@
         shuffled = true;
       } else if (attacker.draw.length > 0) {
         card = attacker.draw.shift();
-        if (card.temp || skillOf(card).once) attacker.gone.push(card);
+        // 一時カード（何もしない）は戦闘中は使用済みへ行き、シャッフルで戻る。戦闘終了時に消える
+        if (!card.temp && skillOf(card).once) attacker.gone.push(card);
         else attacker.used.push(card);
       }
       syncPlayerPiles();
