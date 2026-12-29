@@ -1249,9 +1249,11 @@
       shuffle(enemy.deckCards
         ? enemy.deckCards.map(function (c) { const card = makeCard(c.skillId, 'enemy'); card.lv = c.lv; return card; })
         : enemy.deckIds.map(function (id) { return makeCard(id, 'enemy'); })), [], false);
-    player.nextTime = 1000 / Math.max(1, effStat(player, 'spd'));
+    player.interval = 1000 / Math.max(1, effStat(player, 'spd'));
+    player.nextTime = player.interval;
     if (passiveCount('first') > 0) player.nextTime *= Math.pow(0.5, passiveCount('first'));
-    foe.nextTime = 1000 / Math.max(1, effStat(foe, 'spd'));
+    foe.interval = 1000 / Math.max(1, effStat(foe, 'spd'));
+    foe.nextTime = foe.interval;
 
     let banner = (enemy.isBoss ? '👑 ボスの' : '') + enemy.name + 'が現れた！';
     let lastHit = null;      // {target:'player'|'foe', text}
@@ -1262,7 +1264,7 @@
 
     function intervalOf(f) { return 1000 / Math.max(1, effStat(f, 'spd')); }
     function atbPct(f, t) {
-      return Math.max(0, Math.min(100, (1 - (f.nextTime - t) / intervalOf(f)) * 100));
+      return Math.max(0, Math.min(100, (1 - (f.nextTime - t) / (f.interval || intervalOf(f))) * 100));
     }
     function actorHTML(f, side) {
       const pct = Math.max(0, Math.min(100, f.hp / f.maxHp * 100));
@@ -1513,7 +1515,14 @@
         (sk.effects || []).forEach(function (e) {
           const target = e.target === 'self' ? attacker : defender;
           const pct = Math.round(e.pct * m);
+          const oldInterval = e.stat === 'spd' ? intervalOf(target) : 0;
           target.mods[e.stat] = Math.max(-80, target.mods[e.stat] + pct);
+          if (e.stat === 'spd') {
+            // 速度変化を今の待ち時間にも即反映する（残り時間を比例で伸縮）
+            const ratio = intervalOf(target) / oldInterval;
+            target.nextTime = simNow + (target.nextTime - simNow) * ratio;
+            if (target.interval) target.interval *= ratio;
+          }
           notes.push(target.name + 'の' + STAT_SHORT[e.stat] + (pct >= 0 ? 'が上がった' : 'が下がった'));
           if (pct >= 0) buffed = true; else debuffed = true;
         });
@@ -1524,7 +1533,8 @@
         }
         if (notes.length) banner += ' ' + notes.join('、') + '。';
       }
-      attacker.nextTime += intervalOf(attacker);
+      attacker.interval = intervalOf(attacker);
+      attacker.nextTime += attacker.interval;
       S.stats.hp = Math.max(0, Math.ceil(player.hp));
       syncPlayerPiles();
       drawBattle();
