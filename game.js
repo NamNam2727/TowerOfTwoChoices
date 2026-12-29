@@ -678,29 +678,80 @@
     S.usedPile = S.usedPile.filter(function (c) { return c.uid !== card.uid; });
   }
 
-  // 進行状況の保存・再開（ローカルストレージ）
+  // 進行状況の保存・再開。GRAVITYではlocalStorageがアプリ終了で消えるため、
+  // 再起動後も残るCache APIとcookieにも同じ内容を控える（読む時は一番新しいもの）
+  const SAVE_COOKIE = 'tower_of_two_choices_save';
+  const SAVE_CACHE = 'tower-of-two-choices-save-v1';
+  function saveCacheKey() { return location.origin + '/tower-of-two-choices-save'; }
   function saveRun(choices) {
     if (!S || S.stats.hp <= 0) return;
+    const json = JSON.stringify({
+      floor: S.floor, gold: S.gold, stats: S.stats, deck: S.deck,
+      choices: choices || null,
+      drawUids: S.drawPile.map(function (c) { return c.uid; }),
+      usedUids: S.usedPile.map(function (c) { return c.uid; }),
+      passives: S.passives, deleteCount: S.deleteCount, kills: S.kills,
+      uidCounter: uidCounter, savedAt: Date.now()
+    });
+    try { localStorage.setItem('tower-save', json); } catch (e) {}
     try {
-      localStorage.setItem('tower-save', JSON.stringify({
-        floor: S.floor, gold: S.gold, stats: S.stats, deck: S.deck,
-        choices: choices || null,
-        drawUids: S.drawPile.map(function (c) { return c.uid; }),
-        usedUids: S.usedPile.map(function (c) { return c.uid; }),
-        passives: S.passives, deleteCount: S.deleteCount, kills: S.kills,
-        uidCounter: uidCounter
-      }));
+      // cookieは約4KBまで。収まる時だけ控える
+      const enc = encodeURIComponent(json);
+      if (enc.length < 3500) {
+        document.cookie = SAVE_COOKIE + '=' + enc + '; max-age=' + (60 * 60 * 24 * 30) + '; path=/; SameSite=Lax';
+      } else {
+        document.cookie = SAVE_COOKIE + '=; max-age=0; path=/; SameSite=Lax';
+      }
+    } catch (e) {}
+    try {
+      if (window.caches) {
+        caches.open(SAVE_CACHE).then(function (c) {
+          return c.put(saveCacheKey(), new Response(json, { headers: { 'Content-Type': 'application/json' } }));
+        }).catch(function () {});
+      }
     } catch (e) {}
   }
+  function validSave(d) {
+    return (d && d.floor >= 1 && d.stats && d.stats.hp > 0 && Array.isArray(d.deck)) ? d : null;
+  }
+  function parseSave(text) {
+    try { return validSave(JSON.parse(text || 'null')); } catch (e) { return null; }
+  }
   function loadSaveData() {
+    const candidates = [];
+    try { candidates.push(parseSave(localStorage.getItem('tower-save'))); } catch (e) {}
     try {
-      const d = JSON.parse(localStorage.getItem('tower-save') || 'null');
-      if (d && d.floor >= 1 && d.stats && d.stats.hp > 0 && Array.isArray(d.deck)) return d;
+      const m = document.cookie.match(new RegExp('(?:^|; )' + SAVE_COOKIE + '=([^;]*)'));
+      if (m) candidates.push(parseSave(decodeURIComponent(m[1])));
     } catch (e) {}
-    return null;
+    let best = null;
+    candidates.forEach(function (d) {
+      if (d && (!best || (d.savedAt || 0) > (best.savedAt || 0))) best = d;
+    });
+    if (!window.caches) return Promise.resolve(best);
+    const fromCache = caches.open(SAVE_CACHE)
+      .then(function (c) { return c.match(saveCacheKey()); })
+      .then(function (res) { return res ? res.text() : null; })
+      .then(function (text) {
+        const d = parseSave(text);
+        if (d && (!best || (d.savedAt || 0) > (best.savedAt || 0))) return d;
+        return best;
+      })
+      .catch(function () { return best; });
+    // Cache読み込みが返らない環境でもタイトルを止めない
+    return Promise.race([
+      fromCache,
+      new Promise(function (resolve) { setTimeout(function () { resolve(best); }, 1500); })
+    ]);
   }
   function clearSave() {
     try { localStorage.removeItem('tower-save'); } catch (e) {}
+    try { document.cookie = SAVE_COOKIE + '=; max-age=0; path=/; SameSite=Lax'; } catch (e) {}
+    try {
+      if (window.caches) {
+        caches.open(SAVE_CACHE).then(function (c) { return c.delete(saveCacheKey()); }).catch(function () {});
+      }
+    } catch (e) {}
   }
   function resumeRun(d) {
     scoreSent = false;
@@ -1934,7 +1985,7 @@
       }
     });
     newRun();
-    const savedData = loadSaveData();
+    loadSaveData().then(function (savedData) {
     render('<h1 class="title" style="font-size:31px">Tower of<br>Two Choices</h1>' +
       '<div class="subtitle">二択の塔<br>右か、左か。二択を選び、育てて、どこまで登れるか。<br>10階層ごとにボス部屋が待っている。</div>' +
       '<div class="panel grow"><h2>遊び方</h2><p class="note">' +
@@ -1956,5 +2007,6 @@
       else { clearSave(); newRun(); }
       mainLoop();
     };
+    });
   };
 })();
