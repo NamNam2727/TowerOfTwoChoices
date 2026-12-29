@@ -1516,7 +1516,7 @@
           const target = e.target === 'self' ? attacker : defender;
           const pct = Math.round(e.pct * m);
           const oldInterval = e.stat === 'spd' ? intervalOf(target) : 0;
-          target.mods[e.stat] = Math.max(-80, target.mods[e.stat] + pct);
+          target.mods[e.stat] = Math.max(-90, target.mods[e.stat] + pct);
           if (e.stat === 'spd') {
             // 速度変化を今の待ち時間にも即反映する（残り時間を比例で伸縮）
             const ratio = intervalOf(target) / oldInterval;
