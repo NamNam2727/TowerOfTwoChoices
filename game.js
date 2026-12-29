@@ -55,7 +55,7 @@
     thunder:   { name: 'サンダー', rarity: 'R', kind: 'magic', mult: 175 },
     drain:     { name: '吸血斬', rarity: 'R', kind: 'phys', mult: 125, drainPct: 50 },
     heal_m:    { name: '中回復', rarity: 'R', healPct: 45 },
-    rage:      { name: '怒り', rarity: 'R', once: true, effects: [{ target: 'self', stat: 'atk', pct: 45 }] },
+    rage:      { name: '怒り', rarity: 'R', once: true, effects: [{ target: 'self', stat: 'atk', pct: 45 }, { target: 'self', stat: 'matk', pct: 45 }] },
     weaken:    { name: '弱体化', rarity: 'R', effects: [{ target: 'foe', stat: 'atk', pct: -20 }, { target: 'foe', stat: 'matk', pct: -20 }, { target: 'foe', stat: 'def', pct: -20 }, { target: 'foe', stat: 'mdef', pct: -20 }, { target: 'foe', stat: 'spd', pct: -20 }] },
     slow:      { name: 'スロウ', rarity: 'R', kind: 'magic', mult: 70, effects: [{ target: 'foe', stat: 'spd', pct: -30 }] },
     haste:     { name: '加速', rarity: 'R', effects: [{ target: 'self', stat: 'spd', pct: 30 }] },
